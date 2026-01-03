@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Locker Room - Code Statistics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange-primary: #FF6B35;
+            --orange-light: #FF8C61;
+            --orange-dark: #E85A2A;
+            --orange-glow: rgba(255, 107, 53, 0.3);
+            --bg-dark: #0A0E27;
+            --bg-darker: #050814;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B8C5D6;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 107, 53, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--bg-darker);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--orange-primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--orange-light) 0%, var(--orange-primary) 50%, var(--orange-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .hero-subtitle {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 4rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 1s ease-out both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.6s; }
+        .stat-card:nth-child(2) { animation-delay: 0.7s; }
+        .stat-card:nth-child(3) { animation-delay: 0.8s; }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--orange-primary), var(--orange-light));
+            transform: scaleX(0);
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--orange-primary);
+            box-shadow: 0 20px 60px var(--orange-glow);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-number {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            color: var(--orange-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Files Section */
+        .files-section {
+            padding: 8rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .files-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .file-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .file-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .file-item:hover {
+            border-color: var(--orange-primary);
+            transform: translateX(10px);
+        }
+
+        .file-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .file-rank {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--orange-primary);
+            min-width: 40px;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .file-path {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        .file-lines {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--orange-primary);
+            white-space: nowrap;
+        }
+
+        .file-bar {
+            width: 200px;
+            height: 6px;
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-left: 2rem;
+        }
+
+        .file-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--orange-primary), var(--orange-light));
+            border-radius: 10px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .file-bar {
+                display: none;
+            }
+            
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .file-lines {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-gradient {
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--orange-light), var(--orange-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <canvas class="bg-canvas" id="bgCanvas"></canvas>
+    
+    <div class="content-wrapper">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-badge">
+                <div class="badge-dot"></div>
+                <span>The Locker Room Project Statistics</span>
+            </div>
+            
+            <h1 id="totalLines">0</h1>
+            <div class="hero-subtitle">Lines of Swift Code</div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="fileCount">0</div>
+                    <div class="stat-label">Swift Files</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number" id="avgLines">0</div>
+                    <div class="stat-label">Avg Lines/File</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number" id="largestFile">0</div>
+                    <div class="stat-label">Largest File</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Top Files Section -->
+        <section class="files-section">
+            <div class="section-header">
+                <h2 class="section-title">Top 15 Largest Files</h2>
+                <p class="section-description">The heavyweights of your codebase, ranked by lines of code</p>
+            </div>
+            
+            <div class="files-grid" id="filesGrid"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with <span class="footer-gradient">87,138 lines</span> of dedication</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data
+        const stats = {
+            totalLines: 87138,
+            totalFiles: 190,
+            topFiles: [
+                { name: 'FeedViewModel.swift', lines: 4187, path: 'ViewModels' },
+                { name: 'FirebaseService+Social.swift', lines: 2273, path: 'Firebase' },
+                { name: 'UpdatedPostCreationView.swift', lines: 1775, path: 'Poll' },
+                { name: 'EnhancedHomePostCardView.swift', lines: 1584, path: 'Root' },
+                { name: 'EnhancedUpdatedHomeFeedView.swift', lines: 1511, path: 'Root' },
+                { name: 'ChatModerationView.swift', lines: 1388, path: 'Moderation' },
+                { name: 'ForgotPasswordView.swift', lines: 1386, path: 'Root' },
+                { name: 'AutoplayVideoPlayerView.swift', lines: 1302, path: 'Media' },
+                { name: 'ChatService.swift', lines: 1286, path: 'Chat' },
+                { name: 'GroupChatView.swift', lines: 1258, path: 'Chat' },
+                { name: 'MediaPreviewSection.swift', lines: 1257, path: 'Media' },
+                { name: 'UnifiedInboxView.swift', lines: 1236, path: 'Chat' },
+                { name: 'PostDetailView.swift', lines: 1187, path: 'Root' },
+                { name: 'DMConversationView.swift', lines: 1181, path: 'Chat' },
+                { name: 'ProfileViewModel.swift', lines: 1169, path: 'ViewModels' }
+            ]
+        };
+
+        // Animated counter
+        function animateCounter(element, target, duration = 2000, suffix = '') {
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current).toLocaleString() + suffix;
+            }, 16);
+        }
+
+        // Initialize counters when page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                animateCounter(document.getElementById('totalLines'), stats.totalLines);
+                animateCounter(document.getElementById('fileCount'), stats.totalFiles);
+                animateCounter(document.getElementById('avgLines'), Math.floor(stats.totalLines / stats.totalFiles));
+                animateCounter(document.getElementById('largestFile'), stats.topFiles[0].lines);
+            }, 500);
+        });
+
+        // Render files
+        const filesGrid = document.getElementById('filesGrid');
+        const maxLines = stats.topFiles[0].lines;
+
+        stats.topFiles.forEach((file, index) => {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-rank">#${index + 1}</div>
+                    <div class="file-details">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-path">${file.path}</div>
+                    </div>
+                </div>
+                <div class="file-lines">${file.lines.toLocaleString()}</div>
+                <div class="file-bar">
+                    <div class="file-bar-fill" style="width: 0%"></div>
+                </div>
+            `;
+            filesGrid.appendChild(fileItem);
+        });
+
+        // Intersection Observer for scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                        const barFill = entry.target.querySelector('.file-bar-fill');
+                        const fileLines = parseInt(entry.target.querySelector('.file-lines').textContent.replace(/,/g, ''));
+                        const percentage = (fileLines / maxLines) * 100;
+                        if (barFill) {
+                            setTimeout(() => {
+                                barFill.style.width = percentage + '%';
+                            }, 300);
+                        }
+                    }, index * 100);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.file-item').forEach(item => observer.observe(item));
+
+        // Animated background
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = document.documentElement.scrollHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(255, 107, 53, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 150) {
+                        ctx.strokeStyle = `rgba(255, 107, 53, ${0.1 * (1 - distance / 150)})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            init();
+        });
+
+        resizeCanvas();
+        init();
+        animate();
+
+        // Update canvas height on scroll
+        window.addEventListener('scroll', () => {
+            if (canvas.height !== document.documentElement.scrollHeight) {
+                resizeCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
